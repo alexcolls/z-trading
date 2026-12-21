@@ -1,0 +1,7 @@
+# Credentials
+GS_*.json
+.env
+
+# Python
+.venv/
+__pycache__/
