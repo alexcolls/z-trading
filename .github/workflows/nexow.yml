@@ -54,31 +54,24 @@ jobs:
       - name: Run clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
 
-  # Uncomment when station is implemented
-  # node:
-  #   name: Node.js Build
-  #   runs-on: ubuntu-latest
-  #   defaults:
-  #     run:
-  #       working-directory: src/nexow/station
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     
-  #     - name: Setup Node.js
-  #       uses: actions/setup-node@v4
-  #       with:
-  #         node-version: 20
-  #         cache: yarn
-  #         cache-dependency-path: src/nexow/station/yarn.lock
-  #     
-  #     - name: Enable Corepack
-  #       run: corepack enable
-  #     
-  #     - name: Install dependencies
-  #       run: yarn install --frozen-lockfile
-  #     
-  #     - name: Build
-  #       run: yarn build
-  #     
-  #     - name: Lint
-  #       run: yarn lint
+  node:
+    name: Station Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/nexow/station
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: src/nexow/station/yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build
+        run: yarn build
