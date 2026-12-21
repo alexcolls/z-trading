@@ -10,7 +10,7 @@ You need the following tools installed on your system:
 - **rustc** (Rust compiler - stable channel)
 
 ### Node.js & Package Manager
-- **Node.js** 20.19+ or 22.12+
+- **Node.js** 22.22+ or 24.15+
 - **Yarn** (via corepack)
 
 ### Docker

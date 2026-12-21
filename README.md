@@ -63,7 +63,7 @@ The [algorithm guide](docs/ALGOS.md) describes every family.
 |---|---|
 | lite-C scripts | Windows and Zorro (bundled in `src/z/`, or the [current release](https://zorro-project.com)) |
 | Python tools | Python 3.8–3.11, an [OANDA v20](https://developer.oanda.com/rest-live-v20/introduction/) API token, a Google service account and a MySQL server |
-| Nexow | Rust (stable), Node.js 20.19+ or 22.12+ with Yarn, and Docker |
+| Nexow | Rust (stable), Node.js 22.22+ or 24.15+ with Yarn, and Docker |
 | R scripts | R, with `deepnet` and `caret` (`h2o`, `keras` or `mxnet` for those variants) |
 
 ## Quick start: run a strategy

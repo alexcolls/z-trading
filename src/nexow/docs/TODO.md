@@ -23,7 +23,7 @@ This document tracks planned features, enhancements, and known issues.
 - [x] WebSocket integration for live updates
 - [x] CLI: `start`, `stop`, `check` and `db`, with health checks and PID files
 - [x] rustfmt and clippy configuration
-- [x] GitHub Actions workflow for the Rust code
+- [x] GitHub Actions workflow for the Rust code and the Station build
 
 ### 🚧 Remaining in Phase 1
 

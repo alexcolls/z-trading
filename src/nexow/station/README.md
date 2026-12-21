@@ -10,7 +10,7 @@ The web interface for [Nexow](../README.md), built with Nuxt, Pinia and Tailwind
 
 ## Commands
 
-You need Node.js 20.19+ or 22.12+ and Yarn.
+You need Node.js 22.22+ or 24.15+ and Yarn.
 
 ```bash
 yarn install

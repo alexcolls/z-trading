@@ -18,7 +18,7 @@ Expected output:
 ✅ docker: Docker Compose version v2.x.x
 ✅ cargo: cargo 1.x.x
 ✅ rustc: rustc 1.x.x
-✅ node: v20.19 or higher
+✅ node: v22.22 or higher
 ✅ yarn: 1.22.x
 
 ✅ All prerequisites satisfied
@@ -385,7 +385,7 @@ yarn build  # Verify build works
 
 ## Continuous integration
 
-GitHub Actions builds, tests, formats and lints the Rust code on every push and pull request to `main`, `stg` and `dev`. The workflow is in [`.github/workflows/nexow.yml`](../../../.github/workflows/nexow.yml), at the root of the repository.
+GitHub Actions builds, tests, formats and lints the Rust code, and builds the Station, on every push and pull request to `main`, `stg` and `dev`. The workflow is in [`.github/workflows/nexow.yml`](../../../.github/workflows/nexow.yml), at the root of the repository.
 
 To run the same checks yourself:
 
@@ -394,6 +394,7 @@ cargo build --workspace --all-targets
 cargo test --workspace
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
+cd station && yarn install --frozen-lockfile && yarn build
 ```
 
 ## Next Steps

@@ -41,7 +41,7 @@ src/nexow/
 
 ## Quick start
 
-You need Rust, Node.js 20.19+ or 22.12+, Yarn and Docker. See [prerequisites](docs/prerequisites.md) for installation help.
+You need Rust, Node.js 22.22+ or 24.15+, Yarn and Docker. See [prerequisites](docs/prerequisites.md) for installation help.
 
 1. Get the code and create your configuration. Set your own passwords in `.env`.
 
