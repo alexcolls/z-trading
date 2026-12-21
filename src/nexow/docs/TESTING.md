@@ -1,6 +1,6 @@
 # Testing Guide
 
-This document describes how to test the Nexow platform end-to-end.
+This document describes how to test the Nexow platform end-to-end. Run every command from `src/nexow`.
 
 ## Prerequisites Check
 
@@ -18,7 +18,7 @@ Expected output:
 ✅ docker: Docker Compose version v2.x.x
 ✅ cargo: cargo 1.x.x
 ✅ rustc: rustc 1.x.x
-✅ node: v18.x.x or higher
+✅ node: v20.19 or higher
 ✅ yarn: 1.22.x
 
 ✅ All prerequisites satisfied
@@ -62,7 +62,13 @@ cargo run -p nexow -- db down
 
 ### Start Platform
 
-Start both server and station:
+Build the server first, because `start` waits only 30 seconds for it:
+
+```bash
+cargo build --release -p nexow-server
+```
+
+Then start both server and station:
 
 ```bash
 cargo run -p nexow -- start
@@ -148,7 +154,7 @@ Check if engine is running:
 curl http://127.0.0.1:8080/api/sim/status
 ```
 
-Expected: `{"running":false}` (or `true` if simulation is active)
+Expected: `{"running":false}` until you start the first simulation, then `true` until the server restarts
 
 ### 4. Start Simulation via API
 
@@ -156,7 +162,7 @@ Expected: `{"running":false}` (or `true` if simulation is active)
 curl -X POST http://127.0.0.1:8080/api/sim/start \
   -H "Content-Type: application/json" \
   -d '{
-    "symbols": ["BTC-USD", "ETH-USD"],
+    "symbols": ["BTC-USD"],
     "bar_interval_ms": 250,
     "length_bars": 2000,
     "rf_trees": 100,
@@ -185,8 +191,10 @@ Expected events:
 {"Bar":{"ts":"2025-01-05T05:00:00.250Z","open":100.9,"high":101.5,"low":100.7,"close":101.3,"volume":6021.4,"symbol":"BTC-USD"}}
 {"Metrics":{"pnl":312.45,"max_drawdown":0.023,"sharpe":0.0,"win_rate":0.60,"trades":15}}
 ...
-{"Done"}
+"Done"
 ```
+
+Events arrive as fast as the engine produces them, not at the bar interval. Connect after you start a simulation, with one client at a time: clients share the event queue, so each would receive only part of it.
 
 ## UI Testing
 
@@ -206,7 +214,7 @@ Expected:
 Click **Simulate** in the navigation.
 
 Test parameters:
-1. Symbols: `BTC-USD,ETH-USD`
+1. Symbols: `BTC-USD` (only the first symbol is simulated)
 2. Bar Interval: `250` ms
 3. Length: `2000` bars
 4. RF Trees: `100`
@@ -232,10 +240,9 @@ Expected:
   - Win Rate: Percentage (e.g., 58.00%)
   - Trades: Count (e.g., 12)
 - **Latest Bar** card showing:
-  - Symbol: BTC-USD or ETH-USD
+  - Symbol: BTC-USD
   - Close, High, Low prices
-- Metrics updating in real-time (every ~250ms)
-- Total bars and metrics counters increasing
+- Total bars and metrics both reaching 600, the 30% of the data used for testing
 
 ## Troubleshooting
 
@@ -257,7 +264,7 @@ Check if port 3000 is already in use:
 lsof -i :3000
 ```
 
-Change `STATION_PORT` in `.env` if needed.
+To use another port, set both `STATION_PORT` and `NUXT_PORT` in `.env`.
 
 ### WebSocket not connecting
 
@@ -298,26 +305,9 @@ docker logs nexow_qdrant
 
 ## Performance Testing
 
-### Benchmark Engine
+### Engine
 
-Test engine performance with different parameters:
-
-```bash
-# Fast simulation (250ms intervals, 1000 bars)
-# Expected: ~250 seconds total runtime
-
-# Medium simulation (100ms intervals, 5000 bars)
-# Expected: ~500 seconds total runtime
-
-# Large simulation (50ms intervals, 10000 bars)
-# Expected: ~500 seconds total runtime
-```
-
-Monitor:
-- CPU usage of server process
-- Memory consumption
-- WebSocket message throughput
-- UI responsiveness
+There are no benchmarks yet. To try a heavier load, raise `length_bars` in the simulation request, and watch the server's CPU and memory use.
 
 ### Database Load
 
@@ -364,14 +354,14 @@ cd ..
 ### Rust Tests
 
 ```bash
-# Run all tests
+# Run all tests (no database needed)
 cargo test --workspace
 
 # Run with output
 cargo test --workspace -- --nocapture
 
-# Run specific test
-cargo test --package nexow-engine --test test_name
+# Run the engine test only
+cargo test -p nexow-engine
 ```
 
 ### Linting
@@ -384,22 +374,27 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-### Station Tests
+### Station
+
+The Station has no automated tests yet. Check that it builds:
 
 ```bash
 cd station
-yarn test  # (if tests are configured)
-yarn lint
 yarn build  # Verify build works
 ```
 
-## CI/CD Testing
+## Continuous integration
 
-GitHub Actions runs on push to `main` branch:
+`.github/workflows/ci.yml` builds, tests, formats and lints the Rust code. It's **not active** at the moment: GitHub only runs workflows from the `.github` folder at the root of the repository, and Nexow is now in `src/nexow`.
 
-See `.github/workflows/ci.yml` for:
-- Rust build, lint, format checks
-- Station build and lint (once configured)
+Until it's moved, run the same checks yourself:
+
+```bash
+cargo build --workspace --all-targets
+cargo test --workspace
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+```
 
 ## Next Steps
 
@@ -414,4 +409,4 @@ After verifying all manual tests pass:
 
 ---
 
-For issues or questions, open a GitHub Issue or Discussion.
+For issues or questions, open a [GitHub Issue](https://github.com/alexcolls/z-trading/issues).

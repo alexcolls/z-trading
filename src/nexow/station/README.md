@@ -1,75 +1,22 @@
-# Nuxt Minimal Starter
+# Nexow Station
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+The web interface for [Nexow](../README.md), built with Nuxt, Pinia and Tailwind CSS. It runs entirely in the browser, without server-side rendering.
 
-## Setup
+| Page | What it does |
+|---|---|
+| `/simulate` | Starts a simulation |
+| `/dashboard` | Shows the latest bar and metrics over a WebSocket |
+| `/assets` | Lists assets. Empty until data connections exist. |
 
-Make sure to install dependencies:
+## Commands
+
+You need Node.js 20.19+ or 22.12+ and Yarn.
 
 ```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
 yarn install
-
-# bun
-bun install
+yarn dev        # http://127.0.0.1:3000
+yarn build      # production build
+yarn preview    # serve the production build
 ```
 
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+The interface connects to the server at `http://127.0.0.1:8080`. To change that, set `NUXT_PUBLIC_API_BASE_URL`.

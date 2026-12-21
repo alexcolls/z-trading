@@ -2,7 +2,7 @@
 
 ## Overview
 
-Nexow is a modular, event-driven trading platform built with Rust and Nuxt. The architecture is designed for low-latency execution, real-time data streaming, and horizontal scalability.
+Nexow is a modular, event-driven trading platform built with Rust and Nuxt. This document describes how it works today, and marks what is planned.
 
 ## System Components
 
@@ -23,7 +23,7 @@ Nexow is a modular, event-driven trading platform built with Rust and Nuxt. The 
 - Crossbeam channels for lock-free communication
 - Synthetic random-walk bar generation with configurable volatility
 - ML-based strategy using smartcore Random Forest classifier
-- Real-time metrics calculation (PnL, drawdown, Sharpe, win rate)
+- Metrics after every bar: PnL, drawdown, win rate and trade count (Sharpe is a placeholder and always 0)
 
 ### 2. Server (Axum Binary)
 
@@ -39,12 +39,14 @@ Nexow is a modular, event-driven trading platform built with Rust and Nuxt. The 
 - `GET /health` - Health check
 - `GET /api/assets` - List available assets (placeholder)
 - `POST /api/sim/start` - Start simulation/backtest
-- `GET /api/sim/status` - Check engine status
+- `GET /api/sim/status` - Whether a simulation has been started since the server launched
 - `GET /ws/stream` - WebSocket for real-time event streaming
 
 **Database Connections**:
-- **PostgreSQL (App)**: Application data (runs, assets, users)
-- **TimescaleDB**: Time-series data (bars, trades, metrics)
+The server connects to PostgreSQL and TimescaleDB at startup, but doesn't store or read anything yet.
+
+- **PostgreSQL (App)**: Planned for application data (runs, assets, users)
+- **TimescaleDB**: Planned for time-series data (bars, trades, metrics)
 - **Qdrant**: Vector database (reserved for ML features)
 
 ### 3. CLI (Rust Binary)
@@ -57,7 +59,7 @@ Nexow is a modular, event-driven trading platform built with Rust and Nuxt. The 
 - `nexow db up` - Start database containers
 - `nexow db down` - Stop database containers
 - `nexow db status` - Check database health
-- `nexow check` - Verify prerequisites (TODO)
+- `nexow check` - Verify prerequisites
 
 **Responsibilities**:
 - Docker Compose management
@@ -65,7 +67,7 @@ Nexow is a modular, event-driven trading platform built with Rust and Nuxt. The 
 - Health checking and readiness probes
 - PID file management for graceful shutdown
 
-### 4. Station (Nuxt 3 SPA)
+### 4. Station (Nuxt SPA)
 
 **Purpose**: Web-based user interface for trading, analysis, and monitoring.
 
@@ -76,10 +78,12 @@ Nexow is a modular, event-driven trading platform built with Rust and Nuxt. The 
 - Tailwind CSS for styling
 - Absolute imports via path aliases
 
-**Pages** (TODO):
-- `/dashboard` - Real-time metrics and monitoring
-- `/assets` - Available assets and symbols
-- `/simulate` - Start simulations and backtests
+**Pages**:
+- `/dashboard` - Latest bar and metrics
+- `/assets` - Available assets (empty for now)
+- `/simulate` - Start simulations
+
+**Planned pages**:
 - `/strategies` - Strategy management
 - `/portfolio` - Portfolio overview
 
@@ -135,7 +139,7 @@ Vue Components
 └─────────────────────────────────────────┘
             ↕ (HTTP/WS)
 ┌─────────────────────────────────────────┐
-│  Station (Nuxt 3 SPA)                    │
+│  Station (Nuxt SPA)                      │
 │  - Vue 3 Composition API                 │
 │  - Pinia Stores                          │
 │  - WebSocket Client                      │
@@ -160,7 +164,9 @@ Vue Components
 └──────────┘      └──────────┘      └──────────┘
 ```
 
-## Database Schema
+## Database Schema (planned)
+
+These tables don't exist yet. The setup script only enables the TimescaleDB extension.
 
 ### PostgreSQL (App Database)
 
@@ -244,29 +250,11 @@ Reserved for future ML features:
 - [ ] Database connection pooling with limits
 - [ ] Input validation and sanitization
 
-## Performance Characteristics
+## Performance
 
-### Engine
+There are no benchmarks yet. Each simulation runs in its own thread and processes bars as fast as it can, without waiting for the bar interval. The server keeps up to 5 connections to each database.
 
-- **Latency**: ~1-10ms per bar (simulation)
-- **Throughput**: ~100-1000 bars/second
-- **Memory**: ~10-50MB per simulation
-- **Concurrency**: Single-threaded per simulation (multiple sims = multiple threads)
-
-### Server
-
-- **Latency**: <1ms for health checks
-- **Throughput**: ~1000 req/s (HTTP), unlimited (WebSocket)
-- **Memory**: ~50-100MB base + engine overhead
-- **Connections**: Pooled (5 per database)
-
-### Station
-
-- **Initial Load**: ~500KB-1MB (SPA bundle)
-- **Runtime Memory**: ~50-100MB
-- **WebSocket Overhead**: Minimal (<1KB/event)
-
-## Scalability
+## Scalability (planned)
 
 ### Vertical Scaling
 
@@ -288,7 +276,7 @@ Reserved for future ML features:
 | Engine | Rust (std, smartcore) | Low-latency execution |
 | Server | Axum, Tokio, SQLx | Async HTTP/WS API |
 | CLI | Clap, Tokio | Process orchestration |
-| Station | Nuxt 3, Vue 3, Pinia | User interface |
+| Station | Nuxt 4, Vue 3, Pinia | User interface |
 | Databases | PostgreSQL, TimescaleDB, Qdrant | Data persistence |
 | Infrastructure | Docker, Docker Compose | Local development |
 
@@ -306,8 +294,8 @@ Reserved for future ML features:
 
 - Interactive Brokers (TWS API)
 - Binance (REST + WebSocket)
-- Coinbase, Kraken, FTX
-- Alpaca, TD Ameritrade
+- Coinbase, Kraken
+- Alpaca, Charles Schwab
 - Generic FIX protocol adapter
 
 ### Smart Contract Integration
@@ -321,9 +309,9 @@ Reserved for future ML features:
 ## Development Workflow
 
 1. **Local Development**: Docker Compose + cargo + yarn
-2. **Testing**: `cargo test`, Nuxt test utils
-3. **Linting**: rustfmt, clippy, ESLint
-4. **CI/CD**: GitHub Actions (build, test, lint)
+2. **Testing**: `cargo test`
+3. **Linting**: rustfmt, clippy
+4. **CI/CD**: a GitHub Actions workflow, [currently inactive](TESTING.md#continuous-integration)
 5. **Deployment**: Docker images, Kubernetes (future)
 
 ## Monitoring & Observability
@@ -346,5 +334,5 @@ Reserved for future ML features:
 
 - [Rust Performance Book](https://nnethercote.github.io/perf-book/)
 - [Axum Documentation](https://docs.rs/axum)
-- [Nuxt 3 Documentation](https://nuxt.com/docs)
+- [Nuxt Documentation](https://nuxt.com/docs)
 - [TimescaleDB Best Practices](https://docs.timescale.com/timescaledb/latest/how-to-guides/)

@@ -10,7 +10,7 @@ You need the following tools installed on your system:
 - **rustc** (Rust compiler - stable channel)
 
 ### Node.js & Package Manager
-- **Node.js** 18+ 
+- **Node.js** 20.19+ or 22.12+
 - **Yarn** (via corepack)
 
 ### Docker
@@ -63,8 +63,8 @@ This tool is useful for managing PostgreSQL migrations but not strictly required
 
 ## Next Steps
 
-After verifying all prerequisites, proceed to:
-1. Copy `.env.sample` to `.env` and configure your environment
-2. Run `nexow check` to verify your setup
-3. Run `nexow db up` to start databases
-4. Run `nexow start` to launch the platform
+From the `src/nexow` folder:
+
+1. Copy `.env.sample` to `.env` and set your own passwords
+2. Run `cargo run -p nexow -- check` to verify your setup
+3. Follow the [quick start](../README.md#quick-start) to build and launch the platform

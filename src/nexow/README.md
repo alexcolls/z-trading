@@ -1,141 +1,97 @@
 # ⚡ [Nexow](https://nexow.io)
 
-**[nexow.io](https://nexow.io) | Open-source, low-latency trading platform for algorithmic and quantitative development, testing, training (ML & DL support), backtesting, risk management and trading monitoring built-in Rust with a Python API for building and deploying bots fast.**
+**An open-source trading platform in Rust, for developing, training and testing algorithmic strategies.**
 
-Nexow is a professional trading framework built with Rust and Nuxt, designed for building, testing, and deploying algorithmic trading strategies across multiple asset classes.
+[![Rust](https://img.shields.io/badge/Rust-stable-B7410E?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Nuxt](https://img.shields.io/badge/Nuxt-4-00DC82?style=flat-square&logo=nuxt&logoColor=white)](https://nuxt.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
+Nexow is part of [Z-Trading](../../README.md) and is in early development. Today it trains a random forest on generated prices, simulates trades and streams the results to a web interface. It doesn't load market data or connect to brokers yet: see the [roadmap](#roadmap).
 
 ## Features
 
-- 🦀 **Rust Core Engine** - Ultra-low-latency execution with Random Forest ML strategies
-- 🛰️ **Axum HTTP/WebSocket Server** - Real-time event streaming and API
-- 🎨 **Nuxt 3 SPA Station** - Beautiful web interface for trading and analysis
-- 🐳 **Docker Infrastructure** - PostgreSQL, TimescaleDB, and Qdrant
-- 📊 **Simulated Trading Book** - Test strategies with synthetic data
-- 🤖 **ML Integration** - Built-in Random Forest classifier with smartcore
-- 📈 **Performance Metrics** - PnL, drawdown, Sharpe ratio, win rate tracking
+- 🦀 **Rust engine:** runs a simulation in its own thread and emits bars, orders and metrics as events
+- 🤖 **Machine learning:** a random forest classifier from smartcore
+- 🛰️ **Axum server:** an HTTP API to start simulations, and a WebSocket to stream results
+- 🎨 **Station:** a web interface built with Nuxt
+- 🧰 **Command-line tool:** starts and stops the databases, server and station
+- 🐳 **Docker services:** PostgreSQL, TimescaleDB and Qdrant, ready for future features
 
-## License
-
-MIT License - See [LICENSE](LICENSE) for details
-
-## Architecture
+## Structure
 
 ```
-nexow/
-├── engine/     # Rust core trading engine (library)
-├── server/     # Axum API + WebSocket backend
-├── cli/        # nexow orchestrator CLI
-├── station/    # Nuxt 3 SPA frontend
-├── docker/     # Database initialization scripts
+src/nexow/
+├── engine/     # Trading engine (library)
+│   └── src/
+│       ├── types.rs      # Bar, Order, Position, Metrics
+│       ├── data.rs       # Generated price data
+│       ├── strategy.rs   # Strategy trait and random forest
+│       └── engine.rs     # Simulation loop and events
+├── server/     # HTTP and WebSocket API
+│   └── src/
+│       ├── main.rs       # Startup and routes
+│       ├── routes.rs     # Request handlers
+│       ├── state.rs      # Shared state
+│       └── db.rs         # Database connections
+├── cli/        # The nexow command-line tool
+├── station/    # Web interface
+├── docker/     # Database setup scripts
 └── docs/       # Documentation
 ```
 
-### Components
+## Quick start
 
-- **Engine**: Low-latency trading engine with synthetic data generation, ML strategies, and event-driven architecture
-- **Server**: Axum-based API server integrating the engine with PostgreSQL (app data) and TimescaleDB (historical bars)
-- **Station**: Nuxt 3 SPA providing UI for simulation, backtesting, and real-time monitoring
-- **CLI**: Orchestrator managing Docker services, server, and station processes
+You need Rust, Node.js 20.19+ or 22.12+, Yarn and Docker. See [prerequisites](docs/prerequisites.md) for installation help.
 
-## Quickstart
+1. Get the code and create your configuration. Set your own passwords in `.env`.
 
-### Prerequisites
+   ```bash
+   git clone https://github.com/alexcolls/z-trading.git
+   cd z-trading/src/nexow
+   cp .env.sample .env
+   ```
 
-See [docs/prerequisites.md](docs/prerequisites.md) for detailed setup instructions.
+2. Build the server and install the web interface's dependencies. Build first: `start` waits only 30 seconds for the server, and the first build takes longer.
 
-Required:
-- Rust toolchain (rustup, cargo, rustc)
-- Node.js 18+ and Yarn (via corepack)
-- Docker and Docker Compose
-- Git
+   ```bash
+   cargo build --release -p nexow-server
+   cd station
+   yarn install
+   cd ..
+   ```
 
-### Installation
+3. Check your tools, then start everything.
 
-1. **Clone and setup environment**:
+   ```bash
+   cargo run -p nexow -- check
+   cargo run -p nexow -- start
+   ```
+
+| Service | Address |
+|---|---|
+| Station | http://127.0.0.1:3000 |
+| API | http://127.0.0.1:8080 |
+| Health check | http://127.0.0.1:8080/health |
+
+To stop the server and station, run `cargo run -p nexow -- stop`. Add `--with-db` to stop the databases too.
+
+### Run the services separately
+
 ```bash
-git clone <repository-url>
-cd nexow
-cp .env.sample .env
-# Edit .env with your configuration (passwords, ports, etc.)
+docker compose up -d                     # databases
+cargo run --release -p nexow-server      # server
+cd station && yarn dev                   # web interface, in another terminal
 ```
 
-2. **Install Rust dependencies** (builds workspace):
-```bash
-cargo build --workspace --release
-```
+The server needs both databases to be running, and exits if it can't connect.
 
-3. **Install Node dependencies** (for station):
-```bash
-cd station
-yarn install
-cd ..
-```
+## Run a simulation
 
-### Running with CLI (Recommended)
+**In the browser:** open the Station, go to **Simulate**, choose the settings and click **Start Simulation**. Then open the **Dashboard** to see the results.
 
-The `nexow` CLI orchestrates all services for you:
+**With the API:**
 
 ```bash
-# 1. Verify prerequisites
-cargo run -p nexow -- check
-
-# 2. Start databases
-cargo run -p nexow -- db up
-
-# 3. Start platform (server + station)
-cargo run -p nexow -- start
-```
-
-The platform will be available at:
-- **Station UI**: http://127.0.0.1:3000
-- **API Server**: http://127.0.0.1:8080
-- **Health check**: http://127.0.0.1:8080/health
-
-**Stopping the platform**:
-```bash
-# Stop server and station only
-cargo run -p nexow -- stop
-
-# Stop everything including databases
-cargo run -p nexow -- stop --with-db
-```
-
-### Manual Setup (Alternative)
-
-If you prefer to run services individually:
-
-1. **Start databases**:
-```bash
-docker compose up -d
-```
-
-2. **Run server** (in one terminal):
-```bash
-cargo run --release -p nexow-server
-```
-
-3. **Run station** (in another terminal):
-```bash
-cd station
-yarn dev
-```
-
-4. **Access the platform** at http://127.0.0.1:3000
-
-### Quick Test
-
-#### Via Station UI (Recommended)
-
-1. Open http://127.0.0.1:3000 in your browser
-2. Navigate to **Simulate** page
-3. Configure parameters (symbols, bars, RF settings)
-4. Click **Start Simulation**
-5. Go to **Dashboard** to see real-time metrics and bars streaming
-
-#### Via API
-
-```bash
-# Start a simulation via API
 curl -X POST http://127.0.0.1:8080/api/sim/start \
   -H "Content-Type: application/json" \
   -d '{
@@ -149,155 +105,66 @@ curl -X POST http://127.0.0.1:8080/api/sim/start \
     "starting_cash": 100000
   }'
 
-# Connect to WebSocket for live updates (use wscat or browser dev tools)
 wscat -c ws://127.0.0.1:8080/ws/stream
 ```
 
-#### Expected Results
+This generates 2,000 bars, trains the model on the first 70% and trades the remaining 600. The stream sends each bar with its metrics, the orders, and then `"Done"`.
 
-The simulation will:
-1. Generate 2000 synthetic bars for BTC-USD
-2. Train Random Forest model on 70% of the data
-3. Execute trades on remaining 30% test data
-4. Stream Bar and Metrics events via WebSocket
-5. Display final PnL, drawdown, win rate, and trade count
-
-**Dashboard** will show:
-- Live updates of latest metrics (PnL, Max Drawdown, Win Rate, Trades)
-- Latest bar data (symbol, close, high, low prices)
-- WebSocket connection status
-- Total bars and metrics received
+> [!IMPORTANT]
+> Don't judge a strategy by these results. The prices are random, and one of the model's training inputs is the price move it is asked to predict. See the [known issues](docs/TODO.md#known-issues).
 
 ## Configuration
 
-All configuration is managed through environment variables. Copy `.env.sample` to `.env` and customize:
+Settings are environment variables, read from `.env`:
 
-- **Logging**: `RUST_LOG` (info, debug, trace)
-- **Server**: Host, port, and URL configuration
-- **Databases**: PostgreSQL, TimescaleDB, Qdrant connection details
-- **Engine**: Default simulation parameters
+| Group | Variables |
+|---|---|
+| Logging | `RUST_LOG` |
+| Server | `SERVER_HOST`, `SERVER_PORT` |
+| Station | `STATION_HOST`, `STATION_PORT`, `NUXT_PUBLIC_API_BASE_URL` |
+| Databases | `POSTGRES_APP_*`, `TIMESCALEDB_*`, `QDRANT_*` |
 
-See `.env.sample` for complete configuration options.
+`STATION_PORT` only tells the command-line tool where to look. To move the web interface to another port, set `NUXT_PORT` to the same value.
+
+The `ENGINE_*` variables in `.env.sample` aren't used yet. Set simulation options in the request instead.
 
 ## Development
 
-### Project Structure
-
-```
-engine/src/
-├── types.rs      # Core domain types (Bar, Order, Position, Metrics)
-├── data.rs       # Synthetic data generation
-├── strategy.rs   # Trading strategies (RF classifier)
-└── engine.rs     # Event loop and execution engine
-
-server/src/
-├── main.rs       # Server entry point and routing
-├── routes.rs     # API and WebSocket handlers
-├── state.rs      # Application state
-└── db.rs         # Database connections
-
-cli/src/
-└── main.rs       # CLI orchestrator (start/stop/db/check)
-
-station/
-├── pages/        # Vue pages (dashboard, assets, simulate)
-├── stores/       # Pinia stores
-└── nuxt.config.ts
-```
-
-### Building
-
 ```bash
-# Build all Rust crates
 cargo build --workspace
-
-# Build in release mode
-cargo build --workspace --release
-
-# Run tests
 cargo test --workspace
-
-# Format code
-cargo fmt --all
-
-# Lint
-cargo clippy --workspace -- -D warnings
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
 ```
 
-### Database Management
-
-```bash
-# Start databases
-cargo run -p nexow -- db up
-
-# Stop databases
-cargo run -p nexow -- db down
-
-# Check status
-cargo run -p nexow -- db status
-```
+The tests don't need a database. The [testing guide](docs/TESTING.md) covers the whole platform.
 
 ## Roadmap
 
-See [docs/TODO.md](docs/TODO.md) for the complete roadmap.
+| Phase | Status |
+|---|---|
+| 1. Simulation with generated data, API, web interface and command-line tool | Done |
+| 2. Broker connections, live data and price history | Planned |
+| 3. Python SDK, more strategies, walk-forward analysis, risk and portfolio management | Planned |
+| 4. Smart contract integration | Planned |
 
-### Phase 1: MVP ✅ (Completed)
-- [x] Rust engine with synthetic data
-- [x] Random Forest ML strategy
-- [x] Axum server with WebSocket streaming
-- [x] Docker infrastructure (PostgreSQL, TimescaleDB, Qdrant)
-- [x] Nuxt 3 Station SPA (SSR disabled, Pinia, Tailwind)
-- [x] CLI orchestrator (start/stop/db/check)
-- [x] End-to-end simulation workflow
+See the [full roadmap](docs/TODO.md).
 
-### Phase 2: Real Data
-- [ ] Broker/exchange connectivity (Interactive Brokers, Binance, etc.)
-- [ ] Live data feeds
-- [ ] Historical data ingestion to TimescaleDB
-- [ ] Real-time market data streaming
+## Documentation
 
-### Phase 3: Advanced Features
-- [ ] Python SDK for strategy development
-- [ ] Multiple strategy types and backtesting framework
-- [ ] Walk-forward analysis and optimization
-- [ ] Advanced risk management
-- [ ] Portfolio management
-- [ ] Multi-user authentication
-
-### Phase 4: DeFi Integration
-- [ ] Smart contract integration (Solana, Ethereum, Bitcoin)
-- [ ] On-chain settlement and liquidation
-- [ ] Decentralized strategy marketplace
-
-## Performance
-
-The Rust engine is designed for low-latency trading:
-- Event-driven architecture with channel-based communication
-- Zero-copy data structures where possible
-- Async I/O with Tokio runtime
-- Optimized for high-frequency operations
+- [Prerequisites](docs/prerequisites.md)
+- [Architecture](docs/architecture.md)
+- [Testing guide](docs/TESTING.md)
+- [Roadmap and known issues](docs/TODO.md)
 
 ## Contributing
 
-Contributions are welcome! Please read our contributing guidelines (TODO) and code of conduct (TODO).
+Report bugs and suggest changes in [GitHub Issues](https://github.com/alexcolls/z-trading/issues). Before you open a pull request, run the four commands under [Development](#development).
 
-## Support
+## License
 
-- Documentation: [docs/](docs/)
-- Issues: GitHub Issues
-- Discussions: GitHub Discussions
+[MIT](LICENSE). The rest of the repository has [different terms](../../README.md#license).
 
 ## Acknowledgments
 
-Built with:
-- [Rust](https://www.rust-lang.org/) - Systems programming language
-- [Axum](https://github.com/tokio-rs/axum) - Web framework
-- [Nuxt 3](https://nuxt.com/) - Vue.js framework
-- [smartcore](https://github.com/smartcorelib/smartcore) - Machine learning library
-- [sqlx](https://github.com/launchbadge/sqlx) - SQL toolkit
-- [TimescaleDB](https://www.timescale.com/) - Time-series database
-- [Qdrant](https://qdrant.tech/) - Vector database
-
----
-
-**Nexow** - Building the future of algorithmic trading, open source.
+Built with [Rust](https://www.rust-lang.org), [Axum](https://github.com/tokio-rs/axum), [smartcore](https://github.com/smartcorelib/smartcore), [SQLx](https://github.com/launchbadge/sqlx), [Nuxt](https://nuxt.com), [TimescaleDB](https://www.timescale.com) and [Qdrant](https://qdrant.tech).

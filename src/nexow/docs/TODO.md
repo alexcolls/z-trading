@@ -11,40 +11,24 @@ This document tracks planned features, enhancements, and known issues.
 - [x] Core trading engine with synthetic data
 - [x] Random Forest ML strategy (smartcore)
 - [x] Event-driven architecture with channels
-- [x] Performance metrics (PnL, drawdown, Sharpe, win rate)
+- [x] Performance metrics (PnL, drawdown, win rate)
 - [x] Axum HTTP/WebSocket server
 - [x] Real-time event streaming via WebSocket
-- [x] PostgreSQL integration
-- [x] TimescaleDB integration
-- [x] Qdrant integration (ready)
+- [x] PostgreSQL and TimescaleDB connections (no data stored yet)
+- [x] Qdrant container (not used yet)
 - [x] Docker Compose infrastructure
 - [x] Environment variable configuration
 - [x] Basic documentation (README, architecture)
+- [x] Nuxt Station with dashboard, simulate and assets pages, Pinia and Tailwind CSS
+- [x] WebSocket integration for live updates
+- [x] CLI: `start`, `stop`, `check` and `db`, with health checks and PID files
+- [x] rustfmt and clippy configuration
 
-### 🚧 In Progress (Phase 1 - MVP Completion)
+### 🚧 Remaining in Phase 1
 
-- [ ] Nuxt 3 Station (SPA frontend)
-  - [ ] Initialize Nuxt project with SSR disabled
-  - [ ] Configure Pinia state management
-  - [ ] Add Tailwind CSS styling
-  - [ ] Create dashboard page with real-time metrics
-  - [ ] Create simulate page with form
-  - [ ] WebSocket integration for live updates
-  - [ ] Chart library integration (Chart.js / Apache ECharts)
-  
-- [ ] CLI Orchestrator
-  - [ ] Implement `nexow start` (spawn server + station + wait for health)
-  - [ ] Implement `nexow stop` (graceful shutdown with PID files)
-  - [ ] Implement `nexow check` (verify prerequisites)
-  - [ ] Health check polling for readiness
-  - [ ] Better error handling and user feedback
-
-- [ ] Quality & CI
-  - [ ] rustfmt configuration
-  - [ ] clippy configuration
-  - [ ] GitHub Actions CI workflow
-  - [ ] Automated testing on PR
-  - [ ] Code coverage reporting
+- [ ] Chart library for the Station (Chart.js / Apache ECharts)
+- [ ] Reactivate the CI workflow: GitHub only runs workflows from the repository root
+- [ ] More automated tests and code coverage
 
 ## Phase 2: Real Data & Connectivity
 
@@ -292,12 +276,18 @@ This document tracks planned features, enhancements, and known issues.
 - [ ] WebSocket connection not gracefully handled on client disconnect
 - [ ] No rate limiting on API endpoints
 - [ ] Server panics on database connection failure
-- [ ] CLI stub implementation needs completion
-- [ ] Station not yet implemented
 - [ ] No authentication or security measures
 - [ ] CORS allows all origins (insecure)
 - [ ] No input validation on API requests
-- [ ] Engine metrics don't calculate Sharpe ratio correctly
+- [ ] The model sees the answer during training: one input is the price move it is asked to predict
+- [ ] The first model input means one thing in training and is always 0 when trading
+- [ ] `rf_trees` and `rf_max_depth` are accepted but not used
+- [ ] `backtest` and `forwardtest` run the same simulation as `simulate`
+- [ ] Only the first symbol in a request is simulated
+- [ ] The Sharpe ratio is always 0, and `max_drawdown` reports the current drawdown
+- [ ] `/api/sim/status` keeps reporting `running` after a simulation ends
+- [ ] WebSocket clients share one event queue, so two clients each receive only part of the events
+- [ ] The `ENGINE_*` settings in `.env.sample` are not read
 - [ ] No graceful shutdown handling
 
 ## Community & Ecosystem
@@ -327,4 +317,4 @@ This document tracks planned features, enhancements, and known issues.
 
 **Maintainers**: Nexow Core Team
 
-**Contributing**: See [CONTRIBUTING.md](../CONTRIBUTING.md) (TODO)
+**Contributing**: See the [README](../README.md#contributing)
