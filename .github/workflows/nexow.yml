@@ -1,10 +1,10 @@
-name: CI
+name: Nexow CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, stg, dev]
   pull_request:
-    branches: [main, dev]
+    branches: [main, stg, dev]
 
 env:
   CARGO_TERM_COLOR: always
@@ -13,6 +13,9 @@ jobs:
   rust:
     name: Rust Build and Lint
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/nexow
     steps:
       - uses: actions/checkout@v4
       
@@ -36,7 +39,7 @@ jobs:
       - name: Cache cargo build
         uses: actions/cache@v4
         with:
-          path: target
+          path: src/nexow/target
           key: ${{ runner.os }}-cargo-target-${{ hashFiles('**/Cargo.lock') }}
       
       - name: Build workspace
@@ -57,7 +60,7 @@ jobs:
   #   runs-on: ubuntu-latest
   #   defaults:
   #     run:
-  #       working-directory: station
+  #       working-directory: src/nexow/station
   #   steps:
   #     - uses: actions/checkout@v4
   #     
@@ -66,7 +69,7 @@ jobs:
   #       with:
   #         node-version: 20
   #         cache: yarn
-  #         cache-dependency-path: station/yarn.lock
+  #         cache-dependency-path: src/nexow/station/yarn.lock
   #     
   #     - name: Enable Corepack
   #       run: corepack enable

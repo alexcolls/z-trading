@@ -311,7 +311,7 @@ There are no benchmarks yet. Each simulation runs in its own thread and processe
 1. **Local Development**: Docker Compose + cargo + yarn
 2. **Testing**: `cargo test`
 3. **Linting**: rustfmt, clippy
-4. **CI/CD**: a GitHub Actions workflow, [currently inactive](TESTING.md#continuous-integration)
+4. **CI/CD**: [GitHub Actions](TESTING.md#continuous-integration) (build, test, lint)
 5. **Deployment**: Docker images, Kubernetes (future)
 
 ## Monitoring & Observability
