@@ -1,3 +1,4 @@
+import os
 import oandapyV20
 from oandapyV20 import API
 import oandapyV20.endpoints.pricing as pricing
@@ -7,8 +8,8 @@ import statistics as stat
 import datetime as dt
 import timestamp as ts
 
-accountID = '101-004-9922005-003'
-access_token = 'ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa'
+accountID = os.environ['OANDA_ACCOUNT_ID']
+access_token = os.environ['OANDA_TOKEN']
 api = API(access_token=access_token)
 
 params = {

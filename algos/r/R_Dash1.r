@@ -118,7 +118,7 @@ api_create(p, filename = "r-docs-midwest-boxplots")
 
 library(Quandl)
 
-Quandl.api_key('VUsfvNfybt3vg2KnMTvu')
+Quandl.api_key(Sys.getenv("QUANDL_API_KEY"))
 
 USAUNR <- Quandl('SGE/USAUNR', start_date='1950-01-01', end_date='2020-01-01')
 USAUNR

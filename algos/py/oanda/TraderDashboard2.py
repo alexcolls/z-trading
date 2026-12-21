@@ -1,6 +1,7 @@
 
 ### Dependencies Libraries ###
 
+import os
 import oandapyV20
 import oandapyV20.endpoints.accounts as account
 import oandapyV20.endpoints.positions as positions
@@ -12,11 +13,10 @@ import time
 
 ### Program Inputs ###
 
-#Token = 'f4a7d6dfc8ceec10521b7a95cd1755b7-78bb661a63cd5ae812671dd8756afd60'
 #Trader = 'Trader6'
-Token = 'ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa'
+Token = os.environ['OANDA_TOKEN']
 GSheet = 'Trader'
-AccountID = '101-004-10159382-001'
+AccountID = os.environ['OANDA_ACCOUNT_ID']
 #Token = input("Enter Oanda's API Token: ")
 #GSheet = input("Enter Google sheet's name: ")
 
@@ -28,7 +28,7 @@ syms = ['AU200_AUD','CN50_USD','EU50_EUR','FR40_EUR','DE30_EUR','HK33_HKD','IN50
 ### MySQL Databade Connection ###
 
 def MySQLdb(Database):
-    db = create_engine('mysql+pymysql://aco:Forex2015!@35.242.173.232/'+ Database)
+    db = create_engine(os.environ['MYSQL_URL'] + '/'+ Database)
     return db.connect()
 
 ### Google Sheets Connection ###

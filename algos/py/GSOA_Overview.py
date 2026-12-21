@@ -1,3 +1,4 @@
+import os
 import gspread as gs
 from oauth2client.service_account import ServiceAccountCredentials as SAC
 import oandapyV20
@@ -16,8 +17,8 @@ g = ga.open('OandaEurope').sheet1
 #g.update_acell('L3','Alex')
 
 
-accountID = '101-004-9922005-003'
-access_token = 'ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa'
+accountID = os.environ['OANDA_ACCOUNT_ID']
+access_token = os.environ['OANDA_TOKEN']
 api = API(access_token=access_token)
 
 params = {

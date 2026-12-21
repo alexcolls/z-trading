@@ -3,7 +3,7 @@
 library(quantmod)
 
 # GLOBALS
-setDefaults("getSymbols.av", api.key = "9N8M5L3765MKOJLL")
+setDefaults("getSymbols.av", api.key = Sys.getenv("ALPHAVANTAGE_API_KEY"))
 setDefaults("getSymbols.csv", dir = "my.csv.directory")
 setDefaults("getSymbols.rda", dir = getwd())
 setDefaults("getSymbols.RData", dir = "my.RData.directory")

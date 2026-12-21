@@ -1,3 +1,4 @@
+import os
 from oauth2client.service_account import ServiceAccountCredentials as SAC
 import gspread as gs
 from oandapyV20 import API
@@ -10,8 +11,8 @@ import statistics as stat
 from datetime import datetime as dt
 import time
 
-Oanda_Credentials = { 'Token': 'ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa',
-                      'ID': '101-004-9922005-009' }
+Oanda_Credentials = { 'Token': os.environ['OANDA_TOKEN'],
+                      'ID': os.environ['OANDA_ACCOUNT_ID'] }
 
 IntradayCols = ['B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y']
 IntraweekCols = ['B','C','D','E','F','G']

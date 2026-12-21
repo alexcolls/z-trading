@@ -13,7 +13,7 @@ library(fpp2)
 library(ggfortify)
 library(devtools)
 
-Quandl.api_key('VUsfvNfybt3vg2KnMTvu')
+Quandl.api_key(Sys.getenv("QUANDL_API_KEY"))
 
 X <- Quandl('SGE/USAUNR', type="ts", start_date='1995-01-01', end_date='2020-01-01')
 X
