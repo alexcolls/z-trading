@@ -3,11 +3,14 @@
 [![Zorro](https://img.shields.io/badge/Zorro-2.20-orange?style=flat-square)](https://zorro-project.com)
 [![lite-C](https://img.shields.io/badge/lite--C-326_scripts-A8B9CC?style=flat-square&logo=c&logoColor=white)](algos/c)
 [![Python](https://img.shields.io/badge/Python-3.8–3.11-3776AB?style=flat-square&logo=python&logoColor=white)](algos/py)
+[![Rust](https://img.shields.io/badge/Rust-Nexow-B7410E?style=flat-square&logo=rust&logoColor=white)](https://github.com/alexcolls/nexow)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 A library of algorithmic trading research built on the [Zorro](https://zorro-project.com) engine: 326 lite-C scripts for backtesting, training and trading, plus Python tools for OANDA account monitoring and position sizing, and R scripts for machine learning.
 
-It covers forex, equity indices, commodities, bonds, crypto and options. Most of the work dates from 2019–2020 and is research code: expect to adapt paths and asset lists, and add your own credentials, before a script runs on your machine.
+It also includes [Nexow](#nexow), a new trading platform in Rust that is in early development.
+
+It covers forex, equity indices, commodities, bonds, crypto and options. Most of the scripts date from 2019–2020 and are research code: expect to adapt paths and asset lists, and add your own credentials, before a script runs on your machine.
 
 > [!WARNING]
 > For education and research only. Trading leveraged products can lose more than you deposit. Read the [risk disclaimer](#risk-disclaimer) before connecting a live account.
@@ -18,6 +21,7 @@ It covers forex, equity indices, commodities, bonds, crypto and options. Most of
 - [Requirements](#requirements)
 - [Quick start: run a strategy](#quick-start-run-a-strategy)
 - [Python tools](#python-tools)
+- [Nexow](#nexow)
 - [Troubleshooting](#troubleshooting)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
@@ -35,6 +39,7 @@ z-trading/
 │   ├── data/       sample prices, spreads and Zorro script binaries (.x)
 │   └── config/     Zorro settings (z.ini)
 ├── engine/         Zorro 2.20 for Windows, with headers and broker plugins
+├── nexow/          Nexow, a trading platform in Rust (git submodule)
 └── docs/           guides to the algorithms and the engine
 ```
 
@@ -57,6 +62,7 @@ The [algorithm guide](docs/ALGOS.md) describes every family.
 |---|---|
 | lite-C scripts | Windows and Zorro (bundled in `engine/`, or the [current release](https://zorro-project.com)) |
 | Python tools | Python 3.8–3.11, an [OANDA v20](https://developer.oanda.com/rest-live-v20/introduction/) API token, a Google service account and a MySQL server |
+| Nexow | Rust (stable), Node.js 18+ with Yarn, and Docker |
 | R scripts | R, with `deepnet` and `caret` (`h2o`, `keras` or `mxnet` for those variants) |
 
 ## Quick start: run a strategy
@@ -151,7 +157,26 @@ The `Intraday*.py`, `IntraweekVolume.py` and `Stats.py` scripts import `OandaLib
 PYTHONPATH=algos/py/oanda python algos/py/IntradayATR.py
 ```
 
+## Nexow
+
+[Nexow](https://github.com/alexcolls/nexow) is a separate project, included here as a git submodule. It has a Rust engine, an HTTP and WebSocket server, a command-line tool and a web interface built with Nuxt.
+
+It's an early prototype: it simulates a random forest strategy on generated prices, and doesn't yet connect to brokers, load market data or run the scripts in `algos/`.
+
+> [!NOTE]
+> At the commit linked here, the `nexow-engine` crate has compile errors, so the engine and server don't build yet. The command-line tool does.
+
+To download it:
+
+```bash
+git submodule update --init
+```
+
+The [engine guide](docs/ENGINE.md#nexow-the-rust-engine) describes its parts and commands.
+
 ## Troubleshooting
+
+**The `nexow` folder is empty.** Git doesn't download submodules by default. Run `git submodule update --init`.
 
 **`NexowFunctions.h` can't be opened.** 83 scripts include this older name for the shared helper library, which is now `nexow.h`. Save a copy of `include\nexow.h` as `include\NexowFunctions.h`.
 
@@ -164,7 +189,7 @@ PYTHONPATH=algos/py/oanda python algos/py/IntradayATR.py
 ## Documentation
 
 - [Algorithm guide](docs/ALGOS.md): the C, Python and R scripts, by family
-- [Engine guide](docs/ENGINE.md): Zorro setup, configuration, plugins and command line
+- [Engine guide](docs/ENGINE.md): Zorro setup, configuration, plugins and command line, plus an overview of Nexow
 - [Zorro manual](https://zorro-project.com/manual/): the official reference, also bundled as `engine/zorro.chm`
 
 ## Contributing
@@ -193,6 +218,8 @@ Test on a demo account first, follow the regulations that apply to you, and neve
 The code in this repository is licensed under the [Apache License 2.0](LICENSE), except where a file states its own copyright or terms.
 
 The software in `engine/` is not covered by that license. Zorro belongs to oP group Germany and has [its own terms](https://zorro-project.com/manual/en/restrictions.htm), which limit account size and annual profit in the free edition. Other bundled components are listed in [`engine/Source/licenses.txt`](engine/Source/licenses.txt).
+
+Nexow has its own [MIT license](https://github.com/alexcolls/nexow/blob/main/LICENSE).
 
 ## Contact
 

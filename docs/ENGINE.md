@@ -2,6 +2,8 @@
 
 The scripts in this repository run on [Zorro](https://zorro-project.com), a Windows program by oP group Germany for backtesting, optimizing and trading strategies written in lite-C, a simplified version of C. A copy of Zorro 2.20 is included in [`engine/`](../engine).
 
+The repository also links to [Nexow](#nexow-the-rust-engine), a separate engine in Rust that is in early development. It doesn't run these scripts.
+
 - [What's in the folder](#whats-in-the-folder)
 - [Set up Zorro](#set-up-zorro)
 - [Test, train and trade](#test-train-and-trade)
@@ -10,6 +12,7 @@ The scripts in this repository run on [Zorro](https://zorro-project.com), a Wind
 - [Command line](#command-line)
 - [R and Python](#r-and-python)
 - [What Zorro can do](#what-zorro-can-do)
+- [Nexow, the Rust engine](#nexow-the-rust-engine)
 - [License](#license)
 - [Resources](#resources)
 
@@ -122,9 +125,54 @@ The [Python tools](../README.md#python-tools) in this repository run on their ow
 
 The vendor publishes its own feature lists and speed benchmarks on the [Zorro site](https://zorro-project.com). They haven't been reproduced here.
 
+## Nexow, the Rust engine
+
+[Nexow](https://github.com/alexcolls/nexow) is a git submodule in `nexow/`. Run `git submodule update --init` to download it.
+
+| Part | What it is |
+|---|---|
+| `engine/` | Rust library that runs the simulation (`nexow-engine`) |
+| `server/` | HTTP and WebSocket API built with Axum (`nexow-server`) |
+| `cli/` | Command-line tool that starts and stops everything (`nexow`) |
+| `station/` | Web interface built with Nuxt |
+| `docker-compose.yml` | PostgreSQL, TimescaleDB and Qdrant |
+
+### How it compares
+
+| | Zorro | Nexow |
+|---|---|---|
+| Runs on | Windows | Anywhere Rust, Node.js and Docker run |
+| Strategies | Scripts in lite-C or C++ | Rust types that implement the `Strategy` trait |
+| Price data | Historical and live | Generated random prices only |
+| Live trading | Yes, through broker plugins | Not yet |
+| License | Proprietary | MIT |
+
+### Current limits
+
+- The `nexow-engine` crate has compile errors at the linked commit, so the engine and server don't build. The command-line tool does.
+- The only strategy is a random forest classifier that is either long or out of the market, on the first symbol in the request.
+- The `simulate`, `backtest` and `forwardtest` modes all run the same simulation.
+- The Sharpe ratio is always reported as 0.
+- The number of trees and the maximum depth are accepted but not used.
+
+### Commands
+
+From the `nexow` folder, after copying `.env.sample` to `.env` and setting your own passwords:
+
+```bash
+cargo run -p nexow -- check           # check the required tools
+cargo run -p nexow -- db up           # start the databases
+cargo run -p nexow -- start           # start everything (needs the server to build)
+cargo run -p nexow -- stop --with-db  # stop everything
+```
+
+See Nexow's own [README](https://github.com/alexcolls/nexow#readme), [architecture](https://github.com/alexcolls/nexow/blob/main/docs/architecture.md) and [roadmap](https://github.com/alexcolls/nexow/blob/main/docs/TODO.md) for more.
+
 ## License
 
 Zorro is not open source, and this repository's Apache license doesn't apply to it. The free edition is for private use, with limits on account size and annual profit. Some features, including the command line, need Zorro S. Check the [current terms](https://zorro-project.com/manual/en/restrictions.htm) before you trade or redistribute it.
+
+Nexow is separate, and uses the MIT license.
 
 Zorro and all broker names are trademarks of their owners.
 
