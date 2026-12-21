@@ -3,7 +3,7 @@
 [![Zorro](https://img.shields.io/badge/Zorro-2.20-orange?style=flat-square)](https://zorro-project.com)
 [![lite-C](https://img.shields.io/badge/lite--C-326_scripts-A8B9CC?style=flat-square&logo=c&logoColor=white)](algos/c)
 [![Python](https://img.shields.io/badge/Python-3.8–3.11-3776AB?style=flat-square&logo=python&logoColor=white)](algos/py)
-[![Rust](https://img.shields.io/badge/Rust-Nexow-B7410E?style=flat-square&logo=rust&logoColor=white)](https://github.com/alexcolls/nexow)
+[![Rust](https://img.shields.io/badge/Rust-Nexow-B7410E?style=flat-square&logo=rust&logoColor=white)](src/nexow)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 A library of algorithmic trading research built on the [Zorro](https://zorro-project.com) engine: 326 lite-C scripts for backtesting, training and trading, plus Python tools for OANDA account monitoring and position sizing, and R scripts for machine learning.
@@ -38,9 +38,10 @@ z-trading/
 │   ├── r/          R scripts: neural-network training, plots
 │   ├── data/       sample prices, spreads and Zorro script binaries (.x)
 │   └── config/     Zorro settings (z.ini)
-├── engine/         Zorro 2.20 for Windows, with headers and broker plugins
-├── nexow/          Nexow, a trading platform in Rust (git submodule)
-└── docs/           guides to the algorithms and the engine
+├── src/
+│   ├── z/          Zorro 2.20 for Windows, with headers and broker plugins
+│   └── nexow/      Nexow, a trading platform in Rust
+└── docs/           guides to the algorithms and the engines
 ```
 
 Some places to start:
@@ -60,9 +61,9 @@ The [algorithm guide](docs/ALGOS.md) describes every family.
 
 | For | You need |
 |---|---|
-| lite-C scripts | Windows and Zorro (bundled in `engine/`, or the [current release](https://zorro-project.com)) |
+| lite-C scripts | Windows and Zorro (bundled in `src/z/`, or the [current release](https://zorro-project.com)) |
 | Python tools | Python 3.8–3.11, an [OANDA v20](https://developer.oanda.com/rest-live-v20/introduction/) API token, a Google service account and a MySQL server |
-| Nexow | Rust (stable), Node.js 18+ with Yarn, and Docker |
+| Nexow | Rust (stable), Node.js 20.19+ or 22.12+ with Yarn, and Docker |
 | R scripts | R, with `deepnet` and `caret` (`h2o`, `keras` or `mxnet` for those variants) |
 
 ## Quick start: run a strategy
@@ -73,7 +74,7 @@ The [algorithm guide](docs/ALGOS.md) describes every family.
    git clone https://github.com/alexcolls/z-trading.git
    ```
 
-2. Copy `engine/` to a folder Zorro can write to, such as `C:\Zorro`. Avoid `Program Files`.
+2. Copy `src/z/` to a folder Zorro can write to, such as `C:\Zorro`. Avoid `Program Files`.
 
 3. Inside that folder, create `Strategy` and `History`, then copy the scripts directly into `Strategy`, without subfolders. Some scripts include each other by path, for example `Strategy\TrendMMI.c`.
 
@@ -159,21 +160,20 @@ PYTHONPATH=algos/py/oanda python algos/py/IntradayATR.py
 
 ## Nexow
 
-[Nexow](https://github.com/alexcolls/nexow) is a separate project, included here as a git submodule. It has a Rust engine, an HTTP and WebSocket server, a command-line tool and a web interface built with Nuxt.
+[Nexow](src/nexow) is a separate platform in `src/nexow/`. It has a Rust engine, an HTTP and WebSocket server, a command-line tool and a web interface built with Nuxt.
 
 It's an early prototype: it simulates a random forest strategy on generated prices, and doesn't yet connect to brokers, load market data or run the scripts in `algos/`.
 
-To download it:
+To run its tests, which don't need a database:
 
 ```bash
-git submodule update --init
+cd src/nexow
+cargo test --workspace
 ```
 
-The [engine guide](docs/ENGINE.md#nexow-the-rust-engine) describes its parts and commands.
+The [engine guide](docs/ENGINE.md#nexow-the-rust-engine) describes its parts and limits, and the [Nexow README](src/nexow/README.md) explains how to run the whole platform.
 
 ## Troubleshooting
-
-**The `nexow` folder is empty.** Git doesn't download submodules by default. Run `git submodule update --init`.
 
 **`NexowFunctions.h` can't be opened.** 83 scripts include this older name for the shared helper library, which is now `nexow.h`. Save a copy of `include\nexow.h` as `include\NexowFunctions.h`.
 
@@ -187,7 +187,8 @@ The [engine guide](docs/ENGINE.md#nexow-the-rust-engine) describes its parts and
 
 - [Algorithm guide](docs/ALGOS.md): the C, Python and R scripts, by family
 - [Engine guide](docs/ENGINE.md): Zorro setup, configuration, plugins and command line, plus an overview of Nexow
-- [Zorro manual](https://zorro-project.com/manual/): the official reference, also bundled as `engine/zorro.chm`
+- [Nexow README](src/nexow/README.md): setup, commands and roadmap for the Rust platform
+- [Zorro manual](https://zorro-project.com/manual/): the official reference, also bundled as `src/z/zorro.chm`
 
 ## Contributing
 
@@ -214,9 +215,9 @@ Test on a demo account first, follow the regulations that apply to you, and neve
 
 The code in this repository is licensed under the [Apache License 2.0](LICENSE), except where a file states its own copyright or terms.
 
-The software in `engine/` is not covered by that license. Zorro belongs to oP group Germany and has [its own terms](https://zorro-project.com/manual/en/restrictions.htm), which limit account size and annual profit in the free edition. Other bundled components are listed in [`engine/Source/licenses.txt`](engine/Source/licenses.txt).
+The software in `src/z/` is not covered by that license. Zorro belongs to oP group Germany and has [its own terms](https://zorro-project.com/manual/en/restrictions.htm), which limit account size and annual profit in the free edition. Other bundled components are listed in [`src/z/Source/licenses.txt`](src/z/Source/licenses.txt).
 
-Nexow has its own [MIT license](https://github.com/alexcolls/nexow/blob/main/LICENSE).
+Nexow has its own [MIT license](src/nexow/LICENSE).
 
 ## Contact
 

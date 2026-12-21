@@ -1,8 +1,8 @@
 # Engine guide
 
-The scripts in this repository run on [Zorro](https://zorro-project.com), a Windows program by oP group Germany for backtesting, optimizing and trading strategies written in lite-C, a simplified version of C. A copy of Zorro 2.20 is included in [`engine/`](../engine).
+The scripts in this repository run on [Zorro](https://zorro-project.com), a Windows program by oP group Germany for backtesting, optimizing and trading strategies written in lite-C, a simplified version of C. A copy of Zorro 2.20 is included in [`src/z/`](../src/z).
 
-The repository also links to [Nexow](#nexow-the-rust-engine), a separate engine in Rust that is in early development. It doesn't run these scripts.
+The repository also contains [Nexow](#nexow-the-rust-engine), a separate engine in Rust that is in early development. It doesn't run these scripts.
 
 - [What's in the folder](#whats-in-the-folder)
 - [Set up Zorro](#set-up-zorro)
@@ -36,7 +36,7 @@ The repository also links to [Nexow](#nexow-the-rust-engine), a separate engine 
 
 ## Set up Zorro
 
-1. Copy `engine/` to a folder you can write to, such as `C:\Zorro`.
+1. Copy `src/z/` to a folder you can write to, such as `C:\Zorro`.
 2. Create two folders inside it: `Strategy` for scripts and `History` for price data and asset lists.
 3. Copy the scripts from `algos/c` directly into `Strategy`. Add the files from `algos/r` if you use the machine learning scripts.
 4. Save a copy of `include\nexow.h` as `include\NexowFunctions.h`. Many scripts use that older name.
@@ -70,7 +70,7 @@ Don't commit a file that contains your keys. The manual describes [every setting
 
 ## Broker and data plugins
 
-These plugins are in `engine/Plugin`:
+These plugins are in `src/z/Plugin`:
 
 | Type | Plugins |
 |---|---|
@@ -127,7 +127,7 @@ The vendor publishes its own feature lists and speed benchmarks on the [Zorro si
 
 ## Nexow, the Rust engine
 
-[Nexow](https://github.com/alexcolls/nexow) is a git submodule in `nexow/`. Run `git submodule update --init` to download it.
+[Nexow](../src/nexow) is in `src/nexow/`.
 
 | Part | What it is |
 |---|---|
@@ -152,12 +152,12 @@ The vendor publishes its own feature lists and speed benchmarks on the [Zorro si
 - The only strategy is a random forest classifier that is either long or out of the market, on the first symbol in the request.
 - The `simulate`, `backtest` and `forwardtest` modes all run the same simulation.
 - One of the model's training inputs is the price move it is asked to predict, so results say nothing about how well it forecasts.
-- The Sharpe ratio is always reported as 0.
+- The Sharpe ratio is always reported as 0, and the maximum drawdown is really the current drawdown.
 - The number of trees and the maximum depth are accepted but not used.
 
 ### Commands
 
-From the `nexow` folder, after copying `.env.sample` to `.env` and setting your own passwords:
+From `src/nexow`, after copying `.env.sample` to `.env` and setting your own passwords:
 
 ```bash
 cargo run -p nexow -- check           # check the required tools
@@ -166,7 +166,7 @@ cargo run -p nexow -- start           # start everything
 cargo run -p nexow -- stop --with-db  # stop everything
 ```
 
-See Nexow's own [README](https://github.com/alexcolls/nexow#readme), [architecture](https://github.com/alexcolls/nexow/blob/main/docs/architecture.md) and [roadmap](https://github.com/alexcolls/nexow/blob/main/docs/TODO.md) for more.
+See Nexow's own [README](../src/nexow/README.md), [architecture](../src/nexow/docs/architecture.md), [testing guide](../src/nexow/docs/TESTING.md) and [roadmap](../src/nexow/docs/TODO.md) for more.
 
 ## License
 

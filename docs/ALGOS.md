@@ -27,7 +27,7 @@ This guide describes the scripts in [`algos/`](../algos), grouped by family. Mos
 
 - **Copy scripts directly into Zorro's `Strategy` folder.** The trend filter scripts include `Strategy\TrendMMI.c`, so subfolders break them.
 - **Provide the asset list.** Many scripts call `assetList(...)` with a list that isn't in this repository, such as `AssetsFix`, `AssetsFix45`, `FX28` or `OandaEuropeIndex`. Create it in `History`, or point the script to a list you have.
-- **Provide the shared header.** 83 scripts include `NexowFunctions.h`, an older name for [`engine/include/nexow.h`](../engine/include/nexow.h). Save a copy of `nexow.h` under that name.
+- **Provide the shared header.** 83 scripts include `NexowFunctions.h`, an older name for [`src/z/include/nexow.h`](../src/z/include/nexow.h). Save a copy of `nexow.h` under that name.
 - **Check the trading costs.** More than 30 scripts set `Spread`, `Commission` or swaps to zero. Remove that line before you trust a backtest.
 
 ## Where to start
