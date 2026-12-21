@@ -23,11 +23,11 @@ This document tracks planned features, enhancements, and known issues.
 - [x] WebSocket integration for live updates
 - [x] CLI: `start`, `stop`, `check` and `db`, with health checks and PID files
 - [x] rustfmt and clippy configuration
+- [x] GitHub Actions workflow for the Rust code
 
 ### 🚧 Remaining in Phase 1
 
 - [ ] Chart library for the Station (Chart.js / Apache ECharts)
-- [ ] Reactivate the CI workflow: GitHub only runs workflows from the repository root
 - [ ] More automated tests and code coverage
 
 ## Phase 2: Real Data & Connectivity

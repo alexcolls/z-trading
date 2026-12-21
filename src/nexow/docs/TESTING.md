@@ -385,9 +385,9 @@ yarn build  # Verify build works
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` builds, tests, formats and lints the Rust code. It's **not active** at the moment: GitHub only runs workflows from the `.github` folder at the root of the repository, and Nexow is now in `src/nexow`.
+GitHub Actions builds, tests, formats and lints the Rust code on every push and pull request to `main`, `stg` and `dev`. The workflow is in [`.github/workflows/nexow.yml`](../../../.github/workflows/nexow.yml), at the root of the repository.
 
-Until it's moved, run the same checks yourself:
+To run the same checks yourself:
 
 ```bash
 cargo build --workspace --all-targets
