@@ -21,7 +21,7 @@ This guide describes the scripts in [`algos/`](../algos), grouped by family. Mos
 | `algos/py/oanda/` | 23 Python scripts for the OANDA API, dashboards and MySQL |
 | `algos/r/` | R scripts for machine learning and plots |
 | `algos/data/` | Sample CSV data and compiled Zorro scripts (`.x`) |
-| `algos/config/` | Settings for Zorro (`z.ini`) and the Python scripts |
+| `algos/config/` | Zorro settings (`z.ini`) |
 
 ## Before you run a script
 
@@ -217,7 +217,7 @@ The dashboard calculates sizes in two steps:
 
 ### OandaLib
 
-`oanda/OandaLib.py` is the shared module. It creates its OANDA client when imported, so set your token in the file first.
+`oanda/OandaLib.py` is the shared module. It creates its OANDA client when imported, so set `OANDA_TOKEN` and `OANDA_ACCOUNT_ID` first.
 
 | Function | Returns |
 |---|---|
@@ -249,6 +249,8 @@ print(candles[['Close', 'Return', 'Volatility']].tail())
 | `data_pipeline.r` | Downloads and stores prices with `quantmod` |
 | `R4.r`, `R_Dash*.r`, `Rplot.r`, `TimeSeriesPlot.r` | Plots and dashboards |
 | `TestR.r`, `r_test*.r` | Checks for the R installation and the bridge |
+
+The Quandl scripts read their key from `QUANDL_API_KEY`, and `data_pipeline.r` reads `ALPHAVANTAGE_API_KEY`.
 
 ## Adding a script
 

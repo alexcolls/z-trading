@@ -7,7 +7,7 @@
 
 A library of algorithmic trading research built on the [Zorro](https://zorro-project.com) engine: 326 lite-C scripts for backtesting, training and trading, plus Python tools for OANDA account monitoring and position sizing, and R scripts for machine learning.
 
-It covers forex, equity indices, commodities, bonds, crypto and options. Most of the work dates from 2019–2020 and is research code: expect to adapt paths, asset lists and credentials before a script runs on your machine.
+It covers forex, equity indices, commodities, bonds, crypto and options. Most of the work dates from 2019–2020 and is research code: expect to adapt paths and asset lists, and add your own credentials, before a script runs on your machine.
 
 > [!WARNING]
 > For education and research only. Trading leveraged products can lose more than you deposit. Read the [risk disclaimer](#risk-disclaimer) before connecting a live account.
@@ -33,7 +33,7 @@ z-trading/
 │   │   └── oanda/  23 Python scripts: OANDA API, live dashboard, MySQL export
 │   ├── r/          R scripts: neural-network training, plots
 │   ├── data/       sample prices, spreads and Zorro script binaries (.x)
-│   └── config/     Zorro settings (z.ini) and Python script settings
+│   └── config/     Zorro settings (z.ini)
 ├── engine/         Zorro 2.20 for Windows, with headers and broker plugins
 └── docs/           guides to the algorithms and the engine
 ```
@@ -114,15 +114,19 @@ pip install oandapyV20 "pandas<2" "numpy<2" "sqlalchemy<2" pymysql \
 
 ### Configure
 
-There is no central configuration file. Each script defines its own connection settings near the top, so replace these with yours:
+Set your credentials as environment variables before you run a script:
 
-| Setting | Where |
-|---|---|
-| OANDA token and account | Prompted by `TraderDashboard.py`; constants in the other scripts |
-| Google service account key | The JSON path passed to `pygsheets.authorize(...)` or `from_json_keyfile_name(...)` |
-| MySQL connection | The URL passed to `create_engine(...)` |
+```bash
+export OANDA_TOKEN="your-api-token"
+export OANDA_ACCOUNT_ID="your-account-id"
+export MYSQL_URL="mysql+pymysql://user:password@host"
+```
 
-Share your Google Sheet with the service account's email address so the scripts can write to it. Keep tokens, keys and passwords out of your commits.
+Leave the database name out of `MYSQL_URL`, and [URL-encode](https://docs.sqlalchemy.org/en/14/core/engines.html#escaping-special-characters-such-as-signs-in-passwords) any special characters in the password. `TraderDashboard.py` prompts for the OANDA token and account instead, but still needs `MYSQL_URL`.
+
+For Google Sheets, each script loads a service account key from a path in its source, passed to `pygsheets.authorize(...)` or `from_json_keyfile_name(...)`. Change it to where you keep yours. In `OandaLib.py`, the paths are in `GSapi`.
+
+Share your Google Sheet with the service account's email address so the scripts can write to it. Git ignores `.env` and files named `GS_*.json`, but keep any other tokens, keys and passwords out of your commits.
 
 ### Run the live dashboard
 

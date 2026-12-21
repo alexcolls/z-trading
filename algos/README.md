@@ -7,7 +7,7 @@
 | [`py/oanda/`](py/oanda) | Python scripts for the OANDA API, live dashboard and MySQL |
 | [`r/`](r) | R scripts for machine learning and plots |
 | [`data/`](data) | Sample data and compiled Zorro scripts |
-| [`config/`](config) | Settings for Zorro and the Python scripts |
+| [`config/`](config) | Zorro settings (`z.ini`) |
 
 - [Algorithm guide](../docs/ALGOS.md): what each family does, and what it needs to run
 - [Quick start](../README.md#quick-start-run-a-strategy): run your first strategy
