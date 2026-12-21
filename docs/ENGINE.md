@@ -149,9 +149,9 @@ The vendor publishes its own feature lists and speed benchmarks on the [Zorro si
 
 ### Current limits
 
-- The `nexow-engine` crate has compile errors at the linked commit, so the engine and server don't build. The command-line tool does.
 - The only strategy is a random forest classifier that is either long or out of the market, on the first symbol in the request.
 - The `simulate`, `backtest` and `forwardtest` modes all run the same simulation.
+- One of the model's training inputs is the price move it is asked to predict, so results say nothing about how well it forecasts.
 - The Sharpe ratio is always reported as 0.
 - The number of trees and the maximum depth are accepted but not used.
 
@@ -162,7 +162,7 @@ From the `nexow` folder, after copying `.env.sample` to `.env` and setting your 
 ```bash
 cargo run -p nexow -- check           # check the required tools
 cargo run -p nexow -- db up           # start the databases
-cargo run -p nexow -- start           # start everything (needs the server to build)
+cargo run -p nexow -- start           # start everything
 cargo run -p nexow -- stop --with-db  # stop everything
 ```
 

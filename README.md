@@ -163,9 +163,6 @@ PYTHONPATH=algos/py/oanda python algos/py/IntradayATR.py
 
 It's an early prototype: it simulates a random forest strategy on generated prices, and doesn't yet connect to brokers, load market data or run the scripts in `algos/`.
 
-> [!NOTE]
-> At the commit linked here, the `nexow-engine` crate has compile errors, so the engine and server don't build yet. The command-line tool does.
-
 To download it:
 
 ```bash
