@@ -1,6 +1,7 @@
 
 ### Dependencies Libraries ###
 
+import os
 import oandapyV20
 import oandapyV20.endpoints.accounts as account
 import oandapyV20.endpoints.positions as positions
@@ -12,7 +13,7 @@ import time
 
 ### Program Inputs ###
 
-Token = 'f4a7d6dfc8ceec10521b7a95cd1755b7-78bb661a63cd5ae812671dd8756afd60'
+Token = os.environ['OANDA_TOKEN']
 Trader = 'Trader6'
 
 ### Oanda API Connection ###
@@ -23,7 +24,7 @@ syms = ['AU200_AUD','CN50_USD','EU50_EUR','FR40_EUR','DE30_EUR','HK33_HKD','IN50
 ### MySQL Databade Connection ###
 
 def MySQLdb(Database):
-    db = create_engine('mysql+pymysql://aco:Forex2015!@35.242.173.232/'+ Database)
+    db = create_engine(os.environ['MYSQL_URL'] + '/'+ Database)
     return db.connect()
 
 ### Google Sheets Connection ###

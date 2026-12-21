@@ -1,6 +1,7 @@
 
 ### Dependencies Libraries ###
 
+import os
 import oandapyV20
 import oandapyV20.endpoints.accounts as account
 import oandapyV20.endpoints.positions as positions
@@ -64,7 +65,7 @@ def TestOandaConnection():
 ### MySQL Databade Connection ###
 
 def MySQLdb(Database):
-    db = create_engine('mysql+pymysql://aco:Forex2015!@35.242.173.232/'+ Database)
+    db = create_engine(os.environ['MYSQL_URL'] + '/'+ Database)
     return db.connect()
 
 ### Oanda API Functions ###

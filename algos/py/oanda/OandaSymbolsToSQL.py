@@ -1,11 +1,12 @@
 
+import os
 import pandas as pd
 from oandapyV20 import API
 import oandapyV20.endpoints.instruments as instruments
 from datetime import datetime as dt
 
-Account_ID = '101-004-9922005-003'
-Token = 'ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa'
+Account_ID = os.environ['OANDA_ACCOUNT_ID']
+Token = os.environ['OANDA_TOKEN']
 Symbols = [ 'AU200_AUD','CN50_USD','EU50_EUR','FR40_EUR','DE30_EUR','HK33_HKD',
             'IN50_USD','JP225_USD','NL25_EUR','SG30_SGD','TWIX_USD','UK100_GBP',
             'NAS100_USD','US2000_USD','SPX500_USD','US30_USD','DE10YB_EUR',
@@ -55,11 +56,14 @@ df = Oanda_Candles('AU200_AUD',params)
 df
 
 import mysql.connector
+from sqlalchemy.engine import make_url
+
+db_url = make_url(os.environ['MYSQL_URL'])
 
 con = mysql.connector.connect(
-    host="35.242.173.232",
-    user="aco",
-    passwd="Forex2015!",
+    host=db_url.host,
+    user=db_url.username,
+    passwd=db_url.password,
     database="OandaEurope_EOD"
 )
 
@@ -111,10 +115,10 @@ import pymysql
 
 db = 'OandaEurope_EOD'
 
-conn = pymysql.connect(host = '35.242.173.232',
+conn = pymysql.connect(host = db_url.host,
                        port = 3306,
-                       user = 'aco',
-                       passwd = 'Forex2015!',
+                       user = db_url.username,
+                       passwd = db_url.password,
                        db = db,
                        charset = 'utf8')
 
@@ -124,7 +128,7 @@ from sqlalchemy import create_engine
 import pymysql
 
 sqlEngine = create_engine(
-    'mysql+pymysql://aco:Forex2015!@35.242.173.232/OandaEurope_EOD')
+    os.environ['MYSQL_URL'] + '/OandaEurope_EOD')
 
 dbConnection = sqlEngine.connect()
 

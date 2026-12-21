@@ -1,3 +1,4 @@
+import os
 from oandapyV20 import API
 import oandapyV20.endpoints.instruments as instruments
 import pandas as pd
@@ -8,8 +9,8 @@ from statistics import mean, stdev
 
 ### Oanda History ###
 
-OA = { 'Token': 'ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa',
-       'ID': '101-004-9922005-003' }
+OA = { 'Token': os.environ['OANDA_TOKEN'],
+       'ID': os.environ['OANDA_ACCOUNT_ID'] }
 
 api = API(access_token=OA['Token'])
 
@@ -47,7 +48,7 @@ for i in range(len(params)):
 
 def OandaEurope_Correlations():
 
-    MySQL = create_engine('mysql+pymysql://aco:Forex2015!@35.242.173.232/OandaEurope_Correlations')
+    MySQL = create_engine(os.environ['MYSQL_URL'] + '/OandaEurope_Correlations')
     dbConnection = MySQL.connect()
     Date = str(dt.now())[0:10]
 
@@ -91,7 +92,7 @@ def OandaEurope_Correlations():
 
 def OandaEurope_Statistics():
 
-    MySQL = create_engine('mysql+pymysql://aco:Forex2015!@35.242.173.232/OandaEurope_Statistics')
+    MySQL = create_engine(os.environ['MYSQL_URL'] + '/OandaEurope_Statistics')
     dbConnection = MySQL.connect()
     Date = str(dt.now())[0:10]
 

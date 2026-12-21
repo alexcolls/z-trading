@@ -1,3 +1,4 @@
+import os
 import oandapyV20
 import oandapyV20.endpoints.accounts as account
 import oandapyV20.endpoints.positions as positions
@@ -7,7 +8,7 @@ import pygsheets
 from sqlalchemy import create_engine
 
 
-Token = 'ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa'
+Token = os.environ['OANDA_TOKEN']
 gs = pygsheets.authorize(service_file='C:\ZorroBeta\Strategy\TradingTeam\dev\GS_trader1.json')
 sh = gs.open('Trader'); gsAccDsh = sh[0]; gsMM = sh[1]
 AccountID = gsAccDsh.cell('C2').value
@@ -83,14 +84,14 @@ Positions = Oanda_Positions(AccountID)
 def InstrumentMaxSizes():
 
     Database = 'OandaEurope_Correlations'
-    MySQL = create_engine('mysql+pymysql://aco:Forex2015!@35.242.173.232/' + Database)
+    MySQL = create_engine(os.environ['MYSQL_URL'] + '/' + Database)
     dbConnection = MySQL.connect()
     query = "SELECT * FROM D1"
     Corr_Matrix = pd.read_sql(query,dbConnection)
     Corr_Matrix = Corr_Matrix.set_index('Symbol')
 
     Database = 'OandaEurope_Statistics'
-    MySQL = create_engine('mysql+pymysql://aco:Forex2015!@35.242.173.232/' + Database)
+    MySQL = create_engine(os.environ['MYSQL_URL'] + '/' + Database)
     dbConnection = MySQL.connect()
     query = "SELECT * FROM AvgVolatilities"
     volsql = pd.read_sql(query, dbConnection)

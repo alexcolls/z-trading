@@ -1,3 +1,4 @@
+import os
 import oandapyV20
 import oandapyV20.endpoints.accounts as account
 import pandas as pd
@@ -6,7 +7,7 @@ import pygsheets
 gs = pygsheets.authorize(service_file='C:\ZorroBeta\Strategy\TradingTeam\dev\GS_trader1.json')
 
 def Oanda_Account(accountID):
-    client = oandapyV20.API(access_token='ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa')
+    client = oandapyV20.API(access_token=os.environ['OANDA_TOKEN'])
     r = account.AccountDetails(accountID)
     df = lib.pd.DataFrame(r.response['positions'])
     Len = len(df); Size, Fin = [], []
@@ -27,8 +28,8 @@ def Oanda_Account(accountID):
 
 LastLen = 0
 
-client = oandapyV20.API(access_token='ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa')
-r = account.AccountDetails('101-004-9922005-009')
+client = oandapyV20.API(access_token=os.environ['OANDA_TOKEN'])
+r = account.AccountDetails(os.environ['OANDA_ACCOUNT_ID'])
 df = pd.DataFrame(client.request(r))
 
 df
@@ -49,7 +50,7 @@ while True:
 
 from sqlalchemy import create_engine
 
-MySQL = create_engine('mysql+pymysql://aco:Forex2015!@35.242.173.232/OandaEurope_Correlations')
+MySQL = create_engine(os.environ['MYSQL_URL'] + '/OandaEurope_Correlations')
 dbConnection = MySQL.connect()
 
 query = "SELECT * FROM Returns"

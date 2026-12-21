@@ -1,3 +1,4 @@
+import os
 from oauth2client.service_account import ServiceAccountCredentials as SAC
 import oandapyV20
 from oandapyV20 import API
@@ -7,8 +8,8 @@ import statistics as stat
 import gspread as gs
 from datetime import datetime as dt
 
-OA = { 'Token': 'ea74153c2aba5b6e58714d57b3601602-7669b039c81edcc9b1ec2e4c8fadf2fa',
-       'ID': '101-004-9922005-003' }
+OA = { 'Token': os.environ['OANDA_TOKEN'],
+       'ID': os.environ['OANDA_ACCOUNT_ID'] }
 
 def GSapi(GSname,GSsheet):
     scope = ["https://spreadsheets.google.com/feeds",
