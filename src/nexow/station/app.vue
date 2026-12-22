@@ -10,21 +10,21 @@
             <NuxtLink 
               to="/dashboard" 
               class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-              active-class="text-blue-600 bg-blue-50"
+              active-class="text-blue-600! bg-blue-50"
             >
               Dashboard
             </NuxtLink>
             <NuxtLink 
               to="/assets" 
               class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-              active-class="text-blue-600 bg-blue-50"
+              active-class="text-blue-600! bg-blue-50"
             >
               Assets
             </NuxtLink>
             <NuxtLink 
               to="/simulate" 
               class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-              active-class="text-blue-600 bg-blue-50"
+              active-class="text-blue-600! bg-blue-50"
             >
               Simulate
             </NuxtLink>
